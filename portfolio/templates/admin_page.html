@@ -1,0 +1,442 @@
+{% extends "base.html" %}{% block title %}Admin · {{ section|title }}{% endblock
+%}{% block body %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="{{ url_for('admin') }}"
+      ><span class="brand-mark">AR</span
+      ><span>Studio<span class="brand-light">Admin</span></span></a
+    >
+    <span class="sidebar-label">WEBSITE</span>
+    <a class="side-link" href="{{ url_for('admin') }}"
+      ><span>⌂</span> Dashboard</a
+    >
+    {% for item,label,icon in [('home','Home page','⌕'),('about','About
+    page','◉'),('skills','Skills page','✳'),('contact','Contact page','✉')] %}
+    <a
+      class="side-link {{ 'active' if section == item }}"
+      href="{{ url_for('admin_section', section=item) }}"
+      ><span>{{ icon }}</span> {{ label }}</a
+    >
+    {% endfor %}
+    <span class="sidebar-label">CONTENT</span>
+    {% for item,label,icon in
+    [('projects','Projects','▧'),('certificates','Certificates','✧'),('messages','Messages','✉')]
+    %}
+    <a class="side-link" href="{{ url_for('admin_section', section=item) }}"
+      ><span>{{ icon }}</span> {{ label }}{% if item == 'messages' and new_msgs
+      %}<b class="side-count">{{ new_msgs }}</b>{% endif %}</a
+    >
+    {% endfor %}
+    <div class="sidebar-bottom">
+      <a class="side-link" href="{{ url_for('home') }}"
+        ><span>↗</span> View website</a
+      ><a class="side-link" href="{{ url_for('logout') }}"
+        ><span>⇥</span> Sign out</a
+      >
+    </div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-header">
+      <span
+        ><a href="{{ url_for('admin') }}">YOUR WORKSPACE</a>
+        <span class="slash">/</span> {{ section|upper }} PAGE</span
+      >
+      <div class="admin-header-actions">
+        <a href="{{ url_for(section) }}" class="preview-link">Preview page ↗</a
+        ><button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch to light theme"
+          title="Switch to light theme"
+        >
+          <span aria-hidden="true">☼</span>
+        </button>
+      </div>
+    </header>
+    <div class="admin-content">
+      {% for category,m in get_flashed_messages(with_categories=True) %}
+      <div class="flash {{ category }}">{{ m }}</div>
+      {% endfor %}
+      <a class="back-link" href="{{ url_for('admin') }}">← Dashboard</a>
+      <div class="editor-heading">
+        <div>
+          <p class="eyebrow">PAGE EDITOR</p>
+          <h1>Edit your {{ section }} page<span class="accent-dot">.</span></h1>
+          <p class="muted">
+            Update what visitors see. Your changes are saved to your website.
+          </p>
+        </div>
+        <span class="editor-pill">● &nbsp; LIVE PAGE</span>
+      </div>
+      <form
+        class="editor-form"
+        method="post"
+        enctype="multipart/form-data"
+        action="{{ url_for('save_content', section=section) }}"
+      >
+        {% if section == 'home' %}
+        <section class="editor-panel">
+          <div class="panel-heading">
+            <span class="panel-number">01</span>
+            <div>
+              <h2>Your introduction</h2>
+              <p>Make a warm first impression.</p>
+            </div>
+          </div>
+          <label for="eyebrow">Small intro label</label
+          ><input
+            id="eyebrow"
+            name="eyebrow"
+            value="{{ content.eyebrow }}"
+            placeholder="WELCOME TO MY PORTFOLIO"
+            required
+          />
+          <label for="name">Your name</label
+          ><input
+            id="name"
+            name="name"
+            value="{{ content.name }}"
+            placeholder="Your name"
+            required
+          />
+          <label for="headline">Headline</label
+          ><input
+            id="headline"
+            name="headline"
+            value="{{ content.headline }}"
+            placeholder="A short, memorable headline"
+            required
+          />
+          <label for="intro">Introduction</label
+          ><textarea id="intro" name="intro" rows="4" required>
+{{ content.intro }}</textarea
+          >
+          <label for="button_text">About button text</label
+          ><input
+            id="button_text"
+            name="button_text"
+            value="{{ content.button_text }}"
+            required
+          />
+        </section>
+        <section class="editor-panel">
+          <div class="panel-heading">
+            <span class="panel-number">02</span>
+            <div>
+              <h2>Hero picture</h2>
+              <p>Choose a portrait or any image you’d like to feature.</p>
+            </div>
+          </div>
+          {% if page_settings.home_image %}<img
+            class="editor-image-preview"
+            src="{{ url_for('static', filename='uploads/' + page_settings.home_image) }}"
+            alt="Current home picture"
+          />{% else %}
+          <div class="image-empty">
+            Your picture will appear here<br /><span>PNG or JPG</span>
+          </div>
+          {% endif %}
+          <label for="home_image"
+            >Upload a new picture
+            <span class="label-optional">OPTIONAL</span></label
+          ><input
+            id="home_image"
+            type="file"
+            name="home_image"
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+          />
+        </section>
+        {% elif section == 'about' %}
+        <section class="editor-panel">
+          <div class="panel-heading">
+            <span class="panel-number">01</span>
+            <div>
+              <h2>Your story</h2>
+              <p>Share a little more about yourself.</p>
+            </div>
+          </div>
+          <label for="intro">About introduction</label
+          ><textarea id="intro" name="intro" rows="4" required>
+{{ content.intro }}</textarea
+          >
+          <label for="career_goals"
+            >Career goals
+            <span class="label-optional"
+              >SEPARATE ITEMS WITH COMMAS</span
+            ></label
+          ><textarea id="career_goals" name="career_goals" rows="4" required>
+{{ content.career_goals }}</textarea
+          >
+          <label for="interests"
+            >Interests
+            <span class="label-optional"
+              >SEPARATE ITEMS WITH COMMAS</span
+            ></label
+          ><textarea id="interests" name="interests" rows="4" required>
+{{ content.interests }}</textarea
+          >
+          <label for="education"
+            >Education
+            <span class="label-optional"
+              >ONE ENTRY PER LINE · YEAR | LEVEL | SCHOOL</span
+            ></label
+          ><textarea id="education" name="education" rows="6" required>
+{{ content.education }}</textarea
+          >
+        </section>
+        <section class="editor-panel">
+          <div class="panel-heading">
+            <span class="panel-number">02</span>
+            <div>
+              <h2>About picture</h2>
+              <p>Show visitors the person behind the portfolio.</p>
+            </div>
+          </div>
+          {% if page_settings.about_image %}<img
+            class="editor-image-preview"
+            src="{{ url_for('static', filename='uploads/' + page_settings.about_image) }}"
+            alt="Current About picture"
+          />{% else %}
+          <div class="image-empty">
+            Your picture will appear here<br /><span>PNG or JPG</span>
+          </div>
+          {% endif %}
+          <label for="about_image"
+            >Upload a new picture
+            <span class="label-optional">OPTIONAL</span></label
+          ><input
+            id="about_image"
+            type="file"
+            name="about_image"
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+          />
+        </section>
+        {% elif section == 'skills' %}
+        <section class="editor-panel">
+          <div class="panel-heading">
+            <span class="panel-number">01</span>
+            <div>
+              <h2>Skills introduction</h2>
+              <p>Set the tone for your skills page.</p>
+            </div>
+          </div>
+          <label for="intro">Short description</label
+          ><textarea id="intro" name="intro" rows="3" required>
+{{ content.intro }}</textarea
+          >
+        </section>
+        <section class="editor-panel">
+          <div class="panel-heading">
+            <span class="panel-number">02</span>
+            <div>
+              <h2>Skill groups</h2>
+              <p>Use commas between individual skills.</p>
+            </div>
+          </div>
+          <div class="skill-groups-list" id="skill-groups-list">
+            {% for group in content.groups %}
+            <div class="skill-edit-group" data-skill-group>
+              <div class="skill-group-toolbar">
+                <span data-group-label>Group {{ loop.index }}</span
+                ><button
+                  type="button"
+                  class="skill-group-remove"
+                  data-remove-group
+                >
+                  Remove
+                </button>
+              </div>
+              <label for="skill-group-title-{{ loop.index }}" data-title-label
+                >Group {{ loop.index }} title</label
+              ><input
+                id="skill-group-title-{{ loop.index }}"
+                data-title-input
+                name="skill_group_title"
+                value="{{ group['title'] }}"
+                required
+              />
+              <label for="skill-group-items-{{ loop.index }}" data-items-label
+                >Skills
+                <span class="label-optional">SEPARATE WITH COMMAS</span></label
+              ><textarea
+                id="skill-group-items-{{ loop.index }}"
+                data-items-input
+                name="skill_group_items"
+                rows="3"
+                required
+              >
+{{ group['items'] }}</textarea
+              >
+            </div>
+            {% endfor %}
+          </div>
+          <template id="skill-group-template">
+            <div class="skill-edit-group" data-skill-group>
+              <div class="skill-group-toolbar">
+                <span data-group-label></span
+                ><button
+                  type="button"
+                  class="skill-group-remove"
+                  data-remove-group
+                >
+                  Remove
+                </button>
+              </div>
+              <label data-title-label>Group title</label
+              ><input data-title-input name="skill_group_title" required />
+              <label data-items-label
+                >Skills
+                <span class="label-optional">SEPARATE WITH COMMAS</span></label
+              ><textarea
+                data-items-input
+                name="skill_group_items"
+                rows="3"
+                required
+              ></textarea>
+            </div>
+          </template>
+          <button
+            type="button"
+            class="btn outline skill-group-add"
+            id="add-skill-group"
+          >
+            + Add skill group
+          </button>
+          <script>
+            (function () {
+              var list = document.getElementById("skill-groups-list");
+              var template = document.getElementById("skill-group-template");
+              var addButton = document.getElementById("add-skill-group");
+              if (!list || !template || !addButton) return;
+              function updateGroups() {
+                var groups = list.querySelectorAll("[data-skill-group]");
+                groups.forEach(function (group, index) {
+                  var number = index + 1;
+                  var title = group.querySelector("[data-title-input]");
+                  var items = group.querySelector("[data-items-input]");
+                  var titleId = "skill-group-title-" + number;
+                  var itemsId = "skill-group-items-" + number;
+                  group.querySelector("[data-group-label]").textContent =
+                    "Group " + number;
+                  group.querySelector("[data-title-label]").textContent =
+                    "Group " + number + " title";
+                  group.querySelector("[data-title-label]").htmlFor = titleId;
+                  group.querySelector("[data-items-label]").htmlFor = itemsId;
+                  title.id = titleId;
+                  items.id = itemsId;
+                  group.querySelector("[data-remove-group]").disabled =
+                    groups.length === 1;
+                });
+              }
+              addButton.addEventListener("click", function () {
+                list.appendChild(
+                  template.content.firstElementChild.cloneNode(true),
+                );
+                updateGroups();
+                list.lastElementChild
+                  .querySelector("[data-title-input]")
+                  .focus();
+              });
+              list.addEventListener("click", function (event) {
+                var button = event.target.closest("[data-remove-group]");
+                if (
+                  !button ||
+                  list.querySelectorAll("[data-skill-group]").length === 1
+                )
+                  return;
+                button.closest("[data-skill-group]").remove();
+                updateGroups();
+              });
+              updateGroups();
+            })();
+          </script>
+        </section>
+        {% else %}
+        <section class="editor-panel">
+          <div class="panel-heading">
+            <span class="panel-number">01</span>
+            <div>
+              <h2>Contact page introduction</h2>
+              <p>Set the message visitors see when they reach out.</p>
+            </div>
+          </div>
+          <label for="title">Page title</label
+          ><input
+            id="title"
+            name="title"
+            value="{{ content.title }}"
+            required
+          />
+          <label for="intro">Introduction</label
+          ><textarea id="intro" name="intro" rows="3" required>
+{{ content.intro }}</textarea
+          >
+        </section>
+        <section class="editor-panel">
+          <div class="panel-heading">
+            <span class="panel-number">02</span>
+            <div>
+              <h2>Your contact details</h2>
+              <p>
+                Contact details appear here; social URLs update across your
+                website.
+              </p>
+            </div>
+          </div>
+          <label for="email">Email address</label
+          ><input
+            id="email"
+            type="email"
+            name="email"
+            value="{{ content.email }}"
+            required
+          />
+          <label for="location"
+            >Location <span class="label-optional">OPTIONAL</span></label
+          ><input
+            id="location"
+            name="location"
+            value="{{ content.location }}"
+          />
+          <label for="phone"
+            >Phone number <span class="label-optional">OPTIONAL</span></label
+          ><input id="phone" name="phone" value="{{ content.phone }}" />
+          <label for="github_url"
+            >GitHub URL <span class="label-optional">OPTIONAL</span></label
+          ><input
+            id="github_url"
+            type="url"
+            name="github_url"
+            value="{{ content.github_url }}"
+            placeholder="https://github.com/username"
+          />
+          <label for="instagram_url"
+            >Instagram URL <span class="label-optional">OPTIONAL</span></label
+          ><input
+            id="instagram_url"
+            type="url"
+            name="instagram_url"
+            value="{{ content.instagram_url }}"
+            placeholder="https://www.instagram.com/username"
+          />
+          <label for="facebook_url"
+            >Facebook URL <span class="label-optional">OPTIONAL</span></label
+          ><input
+            id="facebook_url"
+            type="url"
+            name="facebook_url"
+            value="{{ content.facebook_url }}"
+            placeholder="https://www.facebook.com/username"
+          />
+        </section>
+        {% endif %}
+        <div class="form-actions">
+          <a class="btn outline" href="{{ url_for('admin') }}">Cancel</a
+          ><button class="btn blue">Save changes <span>→</span></button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}

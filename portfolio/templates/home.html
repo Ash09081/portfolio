@@ -1,0 +1,74 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero hero-feature">
+  <div class="hero-copy">
+    <span class="hero-kicker"><i></i>{{ content.eyebrow }}</span>
+    <p class="hero-greeting">Hello, I’m</p>
+    <h1>{{ content.name }}<span class="accent-dot">.</span></h1>
+    <h2>{{ content.headline }}</h2>
+    <p class="hero-description">{{ content.intro }}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('about') }}"
+        >{{ content.button_text }} <span>↗</span></a
+      >
+      <a class="text-link" href="{{ url_for('portfolio') }}"
+        >Explore my work <span>→</span></a
+      >
+    </div>
+    <div class="hero-actions resume-actions">
+      <a class="resume-link" href="{{ url_for('resume') }}"
+        >View my résumé <span>↗</span></a
+      >
+    </div>
+    <div class="hero-note">
+      <span class="note-stars">✳</span> Always learning. Always creating.
+    </div>
+    <div class="home-socials" aria-label="Social profiles">
+      {% for link in social_links %}<a
+        href="{{ link.url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        >{{ link.name }} <span>↗</span></a
+      >{% endfor %}
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="visual-shape shape-back"></div>
+    <div class="visual-shape shape-front"></div>
+    {% if home_image %}
+    <img
+      class="photo hero-photo"
+      src="{{ url_for('static', filename='uploads/' + home_image) }}"
+      alt="{{ content.name }}"
+    />
+    {% else %}
+    <div class="photo-placeholder">
+      <span>YOUR PHOTO<br />GOES HERE</span>
+    </div>
+    {% endif %}
+    <div class="photo-caption">
+      <span class="caption-dot"></span> Ashley T. Reyes · IT Student
+    </div>
+    <span class="floating-spark spark-one">✳</span
+    ><span class="floating-spark spark-two">✦</span>
+  </div>
+</section>
+<section class="home-bottom">
+  <div>
+    <span class="bottom-index">01</span>
+    <div>
+      <b>Curious by nature</b>
+      <p>Exploring ideas, tools and the details that make great experiences.</p>
+    </div>
+  </div>
+  <div>
+    <span class="bottom-index">02</span>
+    <div>
+      <b>Learning by making</b>
+      <p>Turning new skills into thoughtful projects, one step at a time.</p>
+    </div>
+  </div>
+  <a href="{{ url_for('skills') }}" class="bottom-discover"
+    >A few things I’m learning <span>↗</span></a
+  >
+</section>
+{% endblock %}

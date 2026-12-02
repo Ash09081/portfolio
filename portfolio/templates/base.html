@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{% block title %}Ashley Reyes{% endblock %}</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body{% if request.endpoint in ['admin', 'admin_section'] %} class="admin-site"{% elif request.endpoint == 'login' %} class="admin-login"{% endif %}>
+    {% block body %}
+    <header class="nav">
+      <div class="brand"><b>AR</b><span class="serif">Ashley Reyes</span></div>
+      <nav>
+        {% for ep,l in
+        [('home','Home'),('about','About'),('skills','Skills'),('portfolio','Portfolio'),('resume','Resume'),('contact','Contact')]
+        %}<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint==ep }}"
+          >{{ l }}</a
+        >{% endfor %}<a
+          href="{{ url_for('login') }}"
+          class="{{ 'on' if request.endpoint=='login' }}"
+          >Admin</a
+        ><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme" title="Switch to light theme"><span aria-hidden="true">☼</span></button>
+      </nav>
+    </header>
+    <main>
+      {% for category,m in get_flashed_messages(with_categories=True) %}
+      <div class="flash {{ category }}">{{ m }}</div>
+      {% endfor %}{% block content %}{% endblock %}
+    </main>
+    {% endblock %}
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-main">
+          <a class="footer-brand" href="{{ url_for('home') }}"><span class="footer-mark">AR</span><span>Ashley T. Reyes<small>Curiosity, craft & steady growth.</small></span></a>
+          <nav class="footer-nav" aria-label="Footer navigation">
+            {% for endpoint,label in [('home','Home'),('about','About'),('skills','Skills'),('portfolio','Projects'),('resume','Résumé'),('contact','Contact')] %}
+            <a href="{{ url_for(endpoint) }}">{{ label }}</a>
+            {% endfor %}
+          </nav>
+          <div class="footer-socials" aria-label="Social profiles">
+            {% for link in social_links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.name }} ↗</a>{% endfor %}
+          </div>
+        </div>
+        <div class="footer-bottom"><span>© {{ current_year }} Ashley T. Reyes</span></div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var toggle = document.getElementById("theme-toggle");
+        var savedTheme = localStorage.getItem("portfolio-theme");
+        if (savedTheme === "light") document.body.classList.add("light-theme");
+        if (!toggle) return;
+        function updateToggle() {
+          var isLight = document.body.classList.contains("light-theme");
+          var label = isLight ? "Switch to dark theme" : "Switch to light theme";
+          toggle.setAttribute("aria-label", label);
+          toggle.setAttribute("title", label);
+          toggle.innerHTML = '<span aria-hidden="true">' + (isLight ? "☾" : "☼") + "</span>";
+        }
+        updateToggle();
+        toggle.addEventListener("click", function () {
+          document.body.classList.toggle("light-theme");
+          localStorage.setItem(
+            "portfolio-theme",
+            document.body.classList.contains("light-theme") ? "light" : "dark"
+          );
+          updateToggle();
+        });
+      })();
+    </script>
+  </body>
+</html>

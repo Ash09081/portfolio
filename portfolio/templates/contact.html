@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="serif center">{{ content.title }}</h1>
+<p class="center muted small">{{ content.intro }}</p>
+<section class="two contact">
+  <div class="card info">
+    <small class="eyebrow">EMAIL</small>
+    <p>
+      <b><a href="mailto:{{ content.email }}">{{ content.email }}</a></b>
+    </p>
+    {% if content.location %}
+    <small class="eyebrow">LOCATION</small>
+    <p><b>{{ content.location }}</b></p>
+    {% endif %} {% if content.phone %}
+    <small class="eyebrow">PHONE</small>
+    <p>
+      <b
+        ><a href="tel:{{ content.phone|replace(' ', '') }}"
+          >{{ content.phone }}</a
+        ></b
+      >
+    </p>
+    {% endif %} {% if social_links %}
+    <small class="eyebrow">SOCIAL LINKS</small>
+    <div class="chips">
+      {% for link in social_links %}<a
+        class="chip social-link"
+        href="{{ link.url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        >{{ link.name }}</a
+      >{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <form method="post" class="panel">
+    <label>Name</label
+    ><input name="name" placeholder="Enter your name" required />
+    <label>Email</label
+    ><input type="email" name="email" placeholder="Enter your email" required />
+    <label>Message</label
+    ><textarea
+      name="message"
+      rows="6"
+      placeholder="Enter your message"
+      required
+    ></textarea>
+    <button class="btn blue">Send Message</button>
+  </form>
+</section>
+{% endblock %}

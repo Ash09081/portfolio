@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-intro skills-intro">
+  <span class="hero-kicker"><i></i>MY TOOLKIT</span>
+  <h1>Skills &amp; expertise<span class="accent-dot">.</span></h1>
+  <p>{{ content.intro }}</p>
+</section>
+<section class="skills-grid">
+  {% for group in content.groups %} {% set variant = (loop.index0 % 3) + 1 %}
+  <article class="skill-card skill-card-{{ variant }}">
+    <div class="skill-card-top">
+      <span class="skill-index">{{ "%02d"|format(loop.index) }}</span
+      ><span class="skill-symbol"
+        >{% if variant == 1 %}✳{% elif variant == 2 %}⌘{% else %}✦{% endif
+        %}</span
+      >
+    </div>
+    <h2>{{ group['title'] }}</h2>
+    <div class="skill-tags">
+      {% for item in group['items']|csv_items %}<span>{{ item }}</span>{% endfor
+      %}
+    </div>
+    <div class="skill-decoration"></div>
+  </article>
+  {% endfor %}
+</section>
+<section class="skills-outro">
+  <span>✳</span>
+  <p>Skills grow with practice. This list is always a work in progress.</p>
+</section>
+{% endblock %}

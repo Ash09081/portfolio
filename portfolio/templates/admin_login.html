@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block body %}
+<main class="login-stage">
+  <form method="post" class="panel login">
+    <div class="login-heading">
+      <h2>Admin Login</h2>
+      <button
+        type="button"
+        class="theme-toggle"
+        id="theme-toggle"
+        aria-label="Switch to light theme"
+        title="Switch to light theme"
+      >
+        <span aria-hidden="true">☼</span>
+      </button>
+    </div>
+    {% for category,m in get_flashed_messages(with_categories=True) %}
+    <div class="flash {{ category }}">{{ m }}</div>
+    {% endfor %}
+    <label for="username">Username</label>
+    <input
+      id="username"
+      type="text"
+      name="username"
+      autocomplete="username"
+      autofocus
+      required
+    />
+    <label for="password">Password</label>
+    <input
+      id="password"
+      type="password"
+      name="password"
+      autocomplete="current-password"
+      required
+    />
+    <div class="login-actions">
+      <button class="btn blue">Log in</button>
+      <a class="btn outline login-back" href="{{ url_for('home') }}"
+        >← Back to site</a
+      >
+    </div>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="center blue">Projects &amp; Achievements</h1>
+<section class="three">
+  {% for p in projects %}
+  <div class="card proj">
+    <div class="thumb">
+      {% if p.image %}<img
+        src="{{ url_for('static', filename=p.image if p.image.startswith('img/') else 'uploads/' + p.image) }}"
+        alt="{{ p.title }}"
+      />{% endif %}
+    </div>
+    <h4>{{ p.title }}</h4>
+    <p class="muted small">{{ p.description }}</p>
+    <div class="chips">
+      {% for t in p.tools|tags %}<span class="chip">{{ t }}</span>{% endfor %}
+    </div>
+    {% if p.website_url %}<a
+      class="btn blue"
+      href="{{ p.website_url }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      >Visit Project</a
+    >{% endif %}
+  </div>
+  {% else %}
+  <p class="muted">No projects yet.</p>
+  {% endfor %}
+</section>
+<h3 class="mt">Achievements &amp; Certificates</h3>
+<section class="three">
+  {% for c in certs %}
+  <div class="card cert">
+    {% if c.file %} {% set file_ext = c.file.rsplit('.', 1)[-1]|lower %} {% if
+    file_ext in ['png', 'jpg', 'jpeg'] %}
+    <a
+      class="cert-preview"
+      href="{{ url_for('static', filename='uploads/' + c.file) }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="View {{ c.title }}"
+      ><img
+        src="{{ url_for('static', filename='uploads/' + c.file) }}"
+        alt="Preview of {{ c.title }}"
+    /></a>
+    {% else %}
+    <a
+      class="cert-file-badge"
+      href="{{ url_for('static', filename='uploads/' + c.file) }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Open {{ c.title }} file"
+      >PDF <span>↗</span></a
+    >
+    {% endif %} {% else %}
+    <span class="star">★</span>
+    {% endif %}
+    <div class="cert-info">
+      <b
+        >{% if c.file %}<a
+          href="{{ url_for('static', filename='uploads/'+c.file) }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          >{{ c.title }}</a
+        >{% else %}{{ c.title }}{% endif %}</b
+      >
+      <div class="muted small">
+        {{ c.issuer }}{% if c.date_received %} · {{ c.date_received }}{% endif
+        %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="muted">No certificates yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

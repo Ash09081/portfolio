@@ -1,0 +1,182 @@
+{% extends "base.html" %}{% block title %}Admin · Dashboard{% endblock %}{%
+block body %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="{{ url_for('admin') }}"
+      ><span class="brand-mark">AR</span
+      ><span>Studio<span class="brand-light">Admin</span></span></a
+    >
+    <span class="sidebar-label">WEBSITE</span>
+    <a class="side-link active" href="{{ url_for('admin') }}"
+      ><span>⌂</span> Dashboard</a
+    >
+    <a class="side-link" href="{{ url_for('admin_section', section='home') }}"
+      ><span>⌕</span> Home page</a
+    >
+    <a class="side-link" href="{{ url_for('admin_section', section='about') }}"
+      ><span>◉</span> About page</a
+    >
+    <a class="side-link" href="{{ url_for('admin_section', section='skills') }}"
+      ><span>✳</span> Skills page</a
+    >
+    <a
+      class="side-link"
+      href="{{ url_for('admin_section', section='contact') }}"
+      ><span>✉</span> Contact page</a
+    >
+    <span class="sidebar-label">CONTENT</span>
+    <a
+      class="side-link"
+      href="{{ url_for('admin_section', section='projects') }}"
+      ><span>▧</span> Projects</a
+    >
+    <a
+      class="side-link"
+      href="{{ url_for('admin_section', section='certificates') }}"
+      ><span>✧</span> Certificates</a
+    >
+    <a
+      class="side-link"
+      href="{{ url_for('admin_section', section='messages') }}"
+      ><span>✉</span> Messages{% if new_msgs %}<b class="side-count"
+        >{{ new_msgs }}</b
+      >{% endif %}</a
+    >
+    <div class="sidebar-bottom">
+      <a class="side-link" href="{{ url_for('home') }}"
+        ><span>↗</span> View website</a
+      >
+      <a class="side-link" href="{{ url_for('logout') }}"
+        ><span>⇥</span> Sign out</a
+      >
+    </div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-header">
+      <span>YOUR WORKSPACE <span class="slash">/</span> DASHBOARD</span>
+      <div class="admin-header-actions">
+        <a href="{{ url_for('home') }}" class="preview-link"
+          >Preview website ↗</a
+        ><button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch to light theme"
+          title="Switch to light theme"
+        >
+          <span aria-hidden="true">☼</span>
+        </button>
+      </div>
+    </header>
+    <div class="admin-content">
+      {% for category,m in get_flashed_messages(with_categories=True) %}
+      <div class="flash {{ category }}">{{ m }}</div>
+      {% endfor %}
+      <div class="welcome-row">
+        <div>
+          <p class="eyebrow">GOOD TO SEE YOU</p>
+          <h1>
+            Welcome back, {{ site_name.split(' ')[0] }}<span class="accent-dot"
+              >.</span
+            >
+          </h1>
+          <p class="muted">
+            Your portfolio, all in one place. What would you like to update?
+          </p>
+        </div>
+        <div class="welcome-orbit"><span>✦</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat-card">
+          <span class="stat-icon peach">▧</span>
+          <div><b>{{ projects_count }}</b><span>Projects</span></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon lilac">✧</span>
+          <div><b>{{ certs_count }}</b><span>Certificates</span></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon mint">✉</span>
+          <div><b>{{ new_msgs }}</b><span>Unread messages</span></div>
+        </div>
+      </div>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MAKE IT YOURS</p>
+          <h2>Manage your pages</h2>
+        </div>
+      </div>
+      <div class="page-cards">
+        <a
+          class="page-card home-card"
+          href="{{ url_for('admin_section', section='home') }}"
+          ><span class="page-card-icon">⌂</span
+          ><span class="page-card-title">Home</span
+          ><span class="page-card-copy"
+            >Edit your introduction, headline and hero photo.</span
+          ><span class="page-card-action">Edit home page <b>→</b></span
+          ><i class="card-decoration">01</i></a
+        >
+        <a
+          class="page-card about-card"
+          href="{{ url_for('admin_section', section='about') }}"
+          ><span class="page-card-icon">◉</span
+          ><span class="page-card-title">About</span
+          ><span class="page-card-copy"
+            >Tell your story, update your education and interests.</span
+          ><span class="page-card-action">Edit about page <b>→</b></span
+          ><i class="card-decoration">02</i></a
+        >
+        <a
+          class="page-card skills-card"
+          href="{{ url_for('admin_section', section='skills') }}"
+          ><span class="page-card-icon">✳</span
+          ><span class="page-card-title">Skills</span
+          ><span class="page-card-copy"
+            >Keep your tools and strengths up to date.</span
+          ><span class="page-card-action">Edit skills page <b>→</b></span
+          ><i class="card-decoration">03</i></a
+        >
+        <a
+          class="page-card contact-card"
+          href="{{ url_for('admin_section', section='contact') }}"
+          ><span class="page-card-icon">✉</span
+          ><span class="page-card-title">Contact</span
+          ><span class="page-card-copy"
+            >Update your contact details and social links.</span
+          ><span class="page-card-action">Edit contact page <b>→</b></span
+          ><i class="card-decoration">04</i></a
+        >
+      </div>
+      <div class="section-heading content-heading">
+        <div>
+          <p class="eyebrow">KEEP THINGS CURRENT</p>
+          <h2>Portfolio content</h2>
+        </div>
+      </div>
+      <div class="quick-links">
+        <a href="{{ url_for('admin_section', section='projects') }}"
+          ><span>▧</span>
+          <div>
+            <b>Projects</b><small>Add or update work in your portfolio.</small>
+          </div>
+          <b class="quick-arrow">→</b></a
+        >
+        <a href="{{ url_for('admin_section', section='certificates') }}"
+          ><span>✧</span>
+          <div>
+            <b>Certificates</b
+            ><small>Manage your achievements and awards.</small>
+          </div>
+          <b class="quick-arrow">→</b></a
+        >
+        <a href="{{ url_for('admin_section', section='messages') }}"
+          ><span>✉</span>
+          <div><b>Messages</b><small>Read and reply to visitors.</small></div>
+          <b class="quick-arrow">→</b></a
+        >
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

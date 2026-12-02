@@ -1,0 +1,301 @@
+{% extends "base.html" %}{% block title %}Admin · {{ section|title }}{% endblock
+%}{% block body %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="{{ url_for('admin') }}"
+      ><span class="brand-mark">AR</span
+      ><span>Studio<span class="brand-light">Admin</span></span></a
+    >
+    <span class="sidebar-label">WEBSITE</span>
+    <a class="side-link" href="{{ url_for('admin') }}"
+      ><span>⌂</span> Dashboard</a
+    >
+    {% for item,label,icon in [('home','Home page','⌕'),('about','About
+    page','◉'),('skills','Skills page','✳')] %}<a
+      class="side-link"
+      href="{{ url_for('admin_section', section=item) }}"
+      ><span>{{ icon }}</span> {{ label }}</a
+    >{% endfor %}
+    <span class="sidebar-label">CONTENT</span>
+    {% for item,label,icon in
+    [('projects','Projects','▧'),('certificates','Certificates','✧'),('messages','Messages','✉')]
+    %}<a
+      class="side-link {{ 'active' if section == item }}"
+      href="{{ url_for('admin_section', section=item) }}"
+      ><span>{{ icon }}</span> {{ label }}{% if item == 'messages' and new_msgs
+      %}<b class="side-count">{{ new_msgs }}</b>{% endif %}</a
+    >{% endfor %}
+    <div class="sidebar-bottom">
+      <a class="side-link" href="{{ url_for('home') }}"
+        ><span>↗</span> View website</a
+      ><a class="side-link" href="{{ url_for('logout') }}"
+        ><span>⇥</span> Sign out</a
+      >
+    </div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-header">
+      <span
+        ><a href="{{ url_for('admin') }}">YOUR WORKSPACE</a>
+        <span class="slash">/</span> {{ section|upper }}</span
+      >
+      <div class="admin-header-actions">
+        <a href="{{ url_for('home') }}" class="preview-link"
+          >Preview website ↗</a
+        ><button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch to light theme"
+          title="Switch to light theme"
+        >
+          <span aria-hidden="true">☼</span>
+        </button>
+      </div>
+    </header>
+    <div class="admin-content">
+      {% for category,m in get_flashed_messages(with_categories=True) %}
+      <div class="flash {{ category }}">{{ m }}</div>
+      {% endfor %}
+      <a class="back-link" href="{{ url_for('admin') }}">← Dashboard</a>
+      <div class="editor-heading">
+        <div>
+          <p class="eyebrow">PORTFOLIO CONTENT</p>
+          <h1>{{ section|title }}<span class="accent-dot">.</span></h1>
+          <p class="muted">
+            {% if section == 'projects' %}Showcase your latest work and
+            experiments.{% elif section == 'certificates' %}Share the milestones
+            you’re proud of.{% else %}Stay connected with visitors to your
+            portfolio.{% endif %}
+          </p>
+        </div>
+      </div>
+      {% if section == 'projects' %}
+      <div class="manage-grid">
+        <form
+          class="editor-panel manage-form"
+          method="post"
+          enctype="multipart/form-data"
+          action="{{ url_for('save', t='projects') }}"
+        >
+          <div class="panel-heading">
+            <span class="panel-number">✦</span>
+            <div>
+              <h2>{{ 'Edit project' if item else 'Add a project' }}</h2>
+              <p>Keep this short and show what you built.</p>
+            </div>
+          </div>
+          {% if item %}<input type="hidden" name="id" value="{{ item.id }}" />{%
+          endif %} <label for="title">Project title</label
+          ><input
+            id="title"
+            name="title"
+            value="{{ item.title if item else '' }}"
+            required
+          />
+          <label for="description">Description</label
+          ><textarea id="description" name="description" rows="4">
+{{ item.description if item else '' }}</textarea
+          >
+          <label for="tools"
+            >Tools used
+            <span class="label-optional">SEPARATE WITH COMMAS</span></label
+          ><input
+            id="tools"
+            name="tools"
+            value="{{ item.tools if item else '' }}"
+          />
+          <label for="website_url">Project website (optional)</label
+          ><input
+            id="website_url"
+            name="website_url"
+            value="{{ item.website_url if item else '' }}"
+            placeholder="https:// or /resume"
+          />
+          <label for="image"
+            >Project image <span class="label-optional">PNG OR JPG</span></label
+          ><input
+            id="image"
+            type="file"
+            name="image"
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+          />
+          <div class="form-actions">
+            <button class="btn blue">
+              {{ 'Save project' if item else 'Add project' }} →</button
+            >{% if item %}<a
+              class="btn outline"
+              href="{{ url_for('admin_section', section='projects') }}"
+              >Cancel</a
+            >{% endif %}
+          </div>
+        </form>
+        <section class="editor-panel item-list">
+          <div class="panel-heading">
+            <span class="panel-number">{{ items|length }}</span>
+            <div>
+              <h2>Published projects</h2>
+              <p>{{ items|length }} in your portfolio</p>
+            </div>
+          </div>
+          {% for p in items %}
+          <div class="manage-item">
+            <div>
+              <b>{{ p.title }}</b
+              ><small>{{ p.tools or 'No tools listed' }}</small>
+            </div>
+            <div class="item-actions">
+              <a
+                class="btn outline xs"
+                href="{{ url_for('admin_section', section='projects', edit=p.id) }}"
+                >Edit</a
+              >
+              <form
+                method="post"
+                action="{{ url_for('delete', t='projects', i=p.id) }}"
+                onsubmit="return confirm('Delete this project?');"
+              >
+                <button class="btn danger xs">Delete</button>
+              </form>
+            </div>
+          </div>
+          {% else %}
+          <p class="muted">No projects yet. Add your first one.</p>
+          {% endfor %}
+        </section>
+      </div>
+      {% elif section == 'certificates' %}
+      <div class="manage-grid">
+        <form
+          class="editor-panel manage-form"
+          method="post"
+          enctype="multipart/form-data"
+          action="{{ url_for('save', t='certificates') }}"
+        >
+          <div class="panel-heading">
+            <span class="panel-number">✧</span>
+            <div>
+              <h2>{{ 'Edit certificate' if item else 'Add a certificate' }}</h2>
+              <p>Add an award, certificate or achievement.</p>
+            </div>
+          </div>
+          {% if item %}<input type="hidden" name="id" value="{{ item.id }}" />{%
+          endif %} <label for="title">Title</label
+          ><input
+            id="title"
+            name="title"
+            value="{{ item.title if item else '' }}"
+            required
+          />
+          <label for="issuer">Issued by</label
+          ><input
+            id="issuer"
+            name="issuer"
+            value="{{ item.issuer if item else '' }}"
+          />
+          <label for="date_received">Date received</label
+          ><input
+            id="date_received"
+            type="date"
+            name="date_received"
+            value="{{ item.date_received if item else '' }}"
+          />
+          <label for="file"
+            >Certificate file
+            <span class="label-optional">PNG, JPG OR PDF</span></label
+          ><input
+            id="file"
+            type="file"
+            name="file"
+            accept=".png,.jpg,.jpeg,.pdf"
+          />
+          <div class="form-actions">
+            <button class="btn blue">
+              {{ 'Save certificate' if item else 'Add certificate' }} →</button
+            >{% if item %}<a
+              class="btn outline"
+              href="{{ url_for('admin_section', section='certificates') }}"
+              >Cancel</a
+            >{% endif %}
+          </div>
+        </form>
+        <section class="editor-panel item-list">
+          <div class="panel-heading">
+            <span class="panel-number">{{ items|length }}</span>
+            <div>
+              <h2>Achievements</h2>
+              <p>{{ items|length }} published</p>
+            </div>
+          </div>
+          {% for c in items %}
+          <div class="manage-item">
+            <div>
+              <b>{{ c.title }}</b
+              ><small
+                >{{ c.issuer }}{% if c.date_received %} · {{ c.date_received
+                }}{% endif %}</small
+              >
+            </div>
+            <div class="item-actions">
+              <a
+                class="btn outline xs"
+                href="{{ url_for('admin_section', section='certificates', edit=c.id) }}"
+                >Edit</a
+              >
+              <form
+                method="post"
+                action="{{ url_for('delete', t='certificates', i=c.id) }}"
+                onsubmit="return confirm('Delete this certificate?');"
+              >
+                <button class="btn danger xs">Delete</button>
+              </form>
+            </div>
+          </div>
+          {% else %}
+          <p class="muted">No certificates yet. Add your first achievement.</p>
+          {% endfor %}
+        </section>
+      </div>
+      {% else %}
+      <section class="editor-panel messages-panel">
+        <div class="panel-heading">
+          <span class="panel-number">{{ new_msgs }}</span>
+          <div>
+            <h2>Inbox</h2>
+            <p>
+              {{ new_msgs }} unread message{% if new_msgs != 1 %}s{% endif %}
+            </p>
+          </div>
+        </div>
+        {% if new_msgs %}
+        <form method="post" action="{{ url_for('read_all') }}">
+          <button class="btn outline xs">Mark all as read</button>
+        </form>
+        {% endif %} {% for m in items %}
+        <article class="inbox-item">
+          <div class="inbox-meta">
+            <b>{{ m.name }}</b><a href="mailto:{{ m.email }}">{{ m.email }}</a
+            ><small
+              >{{ m.created }}{% if not m.is_read %} · NEW{% endif %}</small
+            >
+          </div>
+          <p>{{ m.message }}</p>
+          <form
+            method="post"
+            action="{{ url_for('delete', t='messages', i=m.id) }}"
+            onsubmit="return confirm('Delete this message?');"
+          >
+            <button class="btn danger xs">Delete</button>
+          </form>
+        </article>
+        {% else %}
+        <p class="muted">
+          Your inbox is empty. Messages from the contact form will appear here.
+        </p>
+        {% endfor %}
+      </section>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

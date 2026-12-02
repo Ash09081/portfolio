@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-intro about-intro">
+  <span class="hero-kicker"><i></i>A LITTLE ABOUT ME</span>
+  <h1>More than a list of skills<span class="accent-dot">.</span></h1>
+  <p>{{ content.intro }}</p>
+</section>
+<section class="about-layout">
+  <div class="about-aside">
+    {% if about_image %}
+    <img
+      class="about-portrait"
+      src="{{ url_for('static', filename='uploads/' + about_image) }}"
+      alt="Portrait"
+    />
+    {% else %}
+    <div class="about-portrait about-placeholder">
+      <span>YOUR PHOTO<br />GOES HERE</span>
+    </div>
+    {% endif %}
+    <div class="about-note">
+      <span>✳</span>
+      <p>Growing through curiosity, creativity and a little bit of courage.</p>
+    </div>
+    <div class="soft-card">
+      <p class="eyebrow">WHAT DRIVES ME</p>
+      <h2>Always curious.<br />Always becoming.</h2>
+    </div>
+  </div>
+  <div class="about-details">
+    <div class="detail-block">
+      <span class="detail-number">01</span>
+      <div>
+        <h2>A few things I’m working toward</h2>
+        <div class="goal-list">
+          {% for goal in content.career_goals|csv_items %}<span
+            ><i>↗</i>{{ goal }}</span
+          >{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="detail-block">
+      <span class="detail-number">02</span>
+      <div>
+        <h2>Where I’ve been learning</h2>
+        <div class="education-list">
+          {% for year,level,school in content.education|education_rows %}
+          <div class="education-entry">
+            <span>{{ year }}</span>
+            <div><b>{{ level }}</b><small>{{ school }}</small></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="detail-block">
+      <span class="detail-number">03</span>
+      <div>
+        <h2>Things I’m interested in</h2>
+        <div class="interest-tags">
+          {% for interest in content.interests|csv_items %}<span
+            >{{ interest }}</span
+          >{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
