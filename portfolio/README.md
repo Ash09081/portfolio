@@ -57,7 +57,6 @@ presents my web development work, technical skills, achievements, and learning g
 
 - Google Fonts - Inter and Playfair Display, used for the portfolio typography
 - Ashley T. Reyes - portfolio content, project implementation, and site design
-- Team and work-immersion credits are listed on the portfolio where applicable
 
 ## Contact
 
