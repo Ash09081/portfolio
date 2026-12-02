@@ -1,6 +1,6 @@
 # Ashley T. Reyes Portfolio
 
-**Live website:** [View my portfolio]([YOUR_GITHUB_PAGES_URL](https://portfolio-1vj0.onrender.com/))
+**Live website:** [View my portfolio](https://portfolio-1vj0.onrender.com/)
 
 ## About
 
